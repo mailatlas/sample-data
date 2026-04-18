@@ -27,7 +27,10 @@ jobs:
               parser.parsebytes(path.read_bytes())
 
           for path in Path("fixtures/mbox").glob("*.mbox"):
-              with mailbox.mbox(path) as archive:
+              archive = mailbox.mbox(path)
+              try:
                   if len(archive) == 0:
                       raise SystemExit(f"{path} did not contain messages")
+              finally:
+                  archive.close()
           PY
