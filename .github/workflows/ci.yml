@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  fixture-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Parse fixtures with Python stdlib
+        run: |
+          python - <<'PY'
+          from email import policy
+          from email.parser import BytesParser
+          from pathlib import Path
+          import mailbox
+
+          parser = BytesParser(policy=policy.default)
+          for path in Path("fixtures/eml").glob("*.eml"):
+              parser.parsebytes(path.read_bytes())
+
+          for path in Path("fixtures/mbox").glob("*.mbox"):
+              with mailbox.mbox(path) as archive:
+                  if len(archive) == 0:
+                      raise SystemExit(f"{path} did not contain messages")
+          PY

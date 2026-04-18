@@ -1,0 +1,6 @@
+.DS_Store
+.mailatlas/
+.mailatlas-*/
+.tmp-*/
+__pycache__/
+*.pyc
